@@ -4,13 +4,14 @@ from aiogram.types import Message, CallbackQuery
 import app.keyboards as kb
 from aiogram.fsm.state import StatesGroup, State
 from aiogram.fsm.context import FSMContext
-from app.data import tasks
+from app.tasklist import tasks
 
 router = Router()
 
 class Task(StatesGroup):
     name = State()
-    status = State()
+    is_active = State()
+    priority = State()
 
 @router.message(CommandStart())
 async def start_handler(message: Message):
@@ -49,16 +50,31 @@ async def create_task(message: Message, state: FSMContext):
 @router.message(Task.name)
 async def set_task_name(message: Message, state: FSMContext):
     await state.update_data(name=message.text)
-    await state.set_state(Task.status)
+    await state.set_state(Task.is_active)
     await message.answer("Выберите статус устройства", reply_markup=kb.status_choice)
 
-@router.callback_query(Task.status)
+@router.callback_query(Task.is_active)
 async def set_task_status(callback: CallbackQuery, state: FSMContext):
-    await state.update_data(status=callback.data)
-    data = await state.get_data()
-    tasks.add_tasks(data)
-    await callback.message.answer(f"Устройство добавлено \nНазвание устройства:{data["name"]} \nСтатус устройства: {data["status"]}")
+    await state.update_data(is_active=callback.data)
+    # data = await state.get_data()
+    # print(data)
+    # tasks.add_task(data)
+    # await callback.message.answer(f"Устройство добавлено \nНазвание устройства:{data["name"]} \nСтатус устройства: {data["status"]}")
     await callback.answer()
+    await state.set_state(Task.priority)
+    await callback.message.answer("Выберите приоритет устройства:", reply_markup=kb.priority_choice)
+    # await state.clear()
+
+@router.callback_query(Task.priority)
+async def set_task_name(callback: CallbackQuery, state: FSMContext):
+    await state.update_data(priority=int(callback.data))
+    data = await state.get_data()
+    tasks.add_task(data)
+    await callback.answer()
+    await callback.message.answer(f"""Устройство добавлено
+Название устройства:{data["name"]}
+Статус устройства: {"Активно" if data["is_active"] else "В простое"}
+Приоритет устройства: {"Высокий" if data["priority"] == 1 else "Средний"if data["priority"] == 2 else "Низкий"}""")
     await state.clear()
 
 @router.message(F.photo)

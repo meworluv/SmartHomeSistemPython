@@ -1,6 +1,6 @@
 from aiogram.types import ReplyKeyboardMarkup, KeyboardButton, InlineKeyboardMarkup, InlineKeyboardButton
 from aiogram.utils.keyboard import InlineKeyboardBuilder, ReplyKeyboardBuilder
-from app.data import tasks
+from app.tasklist import tasks
 reply_keyboard = ReplyKeyboardMarkup(
     keyboard=[
         [
@@ -31,10 +31,19 @@ status_choice = InlineKeyboardMarkup(
     ]
 )
 
+priority_choice = InlineKeyboardMarkup(
+    inline_keyboard=[
+        [InlineKeyboardButton(text="Высокий", callback_data="1")],
+        [InlineKeyboardButton(text="Средний", callback_data="2")],
+        [InlineKeyboardButton(text="Низкий", callback_data="3")]
+    ]   
+)
+
 
 async def inline_tasks():
     keyboard = InlineKeyboardBuilder()
-    for task in tasks.get_tasks():
-        keyboard.add(InlineKeyboardButton(text=task["name"], callback_data=task["name"]))
+    for task in tasks.get_tasks_names():
+        print(task[0])
+        keyboard.add(InlineKeyboardButton(text=task[0], callback_data=task[0]))
 
     return keyboard.adjust(2).as_markup()

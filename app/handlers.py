@@ -40,7 +40,7 @@ async def send_photo(message: Message):
 
 @router.message(F.text == "Список устройств")
 async def device_list_handler(message: Message):
-    await message.answer("Список устройств", reply_markup=await kb.inline_tasks())
+    await message.answer("Список устройств", reply_markup=await kb.inline_tasks(message.from_user.id))
 
 @router.message(F.text == "Создать устройство")
 async def create_task(message: Message, state: FSMContext):
@@ -64,7 +64,7 @@ async def set_task_status(callback: CallbackQuery, state: FSMContext):
 async def set_task_name(callback: CallbackQuery, state: FSMContext):
     await state.update_data(priority=int(callback.data))
     data = await state.get_data()
-    tasks.add_task(data)
+    tasks.add_task(callback.from_user.id, data)
     await callback.answer()
     await callback.message.answer(f"""Устройство добавлено
 Название устройства:{data["name"]}

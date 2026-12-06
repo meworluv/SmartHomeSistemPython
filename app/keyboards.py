@@ -31,11 +31,11 @@ priority_choice = InlineKeyboardMarkup(     # Клавиатура выбора 
 
 
 
-async def inline_tasks():
+async def inline_tasks(user_id: str):
     """Инлайн клавиатура с списком задач. Создается через билдер"""
     # TODO: Переделать функционал, список должен отображаться не в кнопках, а в сообщении
     keyboard = InlineKeyboardBuilder()
-    for task in tasks.get_tasks_names():
+    for task in tasks.get_tasks_names(user_id):
         keyboard.add(InlineKeyboardButton(text=task[0], callback_data=task[0]))
 
     return keyboard.adjust(2).as_markup()

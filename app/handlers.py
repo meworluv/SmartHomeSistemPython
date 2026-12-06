@@ -1,6 +1,6 @@
 from aiogram import F, Router
 from aiogram.filters import Command, CommandStart, CommandObject
-from aiogram.types import Message, CallbackQuery
+from aiogram.types import Message, CallbackQuery, ReplyKeyboardRemove
 import app.keyboards as kb
 from aiogram.fsm.state import StatesGroup, State
 from aiogram.fsm.context import FSMContext
@@ -15,7 +15,7 @@ class Task(StatesGroup):
 
 @router.message(CommandStart())
 async def start_handler(message: Message):
-    await message.reply(f"Добро пожаловать в SmartHome, {message.from_user.first_name}!\nВыберите действие:", reply_markup=kb.reply_keyboard)
+    await message.reply(f"Добро пожаловать в SmartHome, {message.from_user.first_name}!\nВыберите действие:", reply_markup=kb.main_menu)
 
 @router.message(Command("help"))
 async def help_handler(message: Message):
@@ -45,25 +45,20 @@ async def device_list_handler(message: Message):
 @router.message(F.text == "Создать устройство")
 async def create_task(message: Message, state: FSMContext):
     await state.set_state(Task.name)
-    await message.answer("Введите название устройства")
+    await message.answer("Введите название устройства:", reply_markup=ReplyKeyboardRemove())
 
 @router.message(Task.name)
 async def set_task_name(message: Message, state: FSMContext):
     await state.update_data(name=message.text)
     await state.set_state(Task.is_active)
-    await message.answer("Выберите статус устройства", reply_markup=kb.status_choice)
+    await message.answer("Выберите статус устройства:", reply_markup=kb.status_choice)
 
 @router.callback_query(Task.is_active)
 async def set_task_status(callback: CallbackQuery, state: FSMContext):
     await state.update_data(is_active=callback.data)
-    # data = await state.get_data()
-    # print(data)
-    # tasks.add_task(data)
-    # await callback.message.answer(f"Устройство добавлено \nНазвание устройства:{data["name"]} \nСтатус устройства: {data["status"]}")
     await callback.answer()
     await state.set_state(Task.priority)
     await callback.message.answer("Выберите приоритет устройства:", reply_markup=kb.priority_choice)
-    # await state.clear()
 
 @router.callback_query(Task.priority)
 async def set_task_name(callback: CallbackQuery, state: FSMContext):
@@ -74,7 +69,7 @@ async def set_task_name(callback: CallbackQuery, state: FSMContext):
     await callback.message.answer(f"""Устройство добавлено
 Название устройства:{data["name"]}
 Статус устройства: {"Активно" if data["is_active"] else "В простое"}
-Приоритет устройства: {"Высокий" if data["priority"] == 1 else "Средний"if data["priority"] == 2 else "Низкий"}""")
+Приоритет устройства: {"Высокий" if data["priority"] == 1 else "Средний"if data["priority"] == 2 else "Низкий"}""", reply_markup=kb.main_menu)
     await state.clear()
 
 @router.message(F.photo)
